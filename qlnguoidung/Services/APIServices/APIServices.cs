@@ -36,10 +36,21 @@ namespace QLNguoiDung
 
         public ApiServices(HttpClient httpClient, AuthenticationStateProvider authenticationStateProvider, NotificationService notificationService)
         {
-            _httpClient = httpClient;
-            // if(!(_httpClient.BaseAddress != null))
-            _httpClient.BaseAddress = new Uri(configuration.GetConnectionString("API") ?? "https://10.0.27.122:8243/apilgsp/v1/");
-            
+            // _httpClient = httpClient;
+            // // if(!(_httpClient.BaseAddress != null))
+            // _httpClient.BaseAddress = new Uri(configuration.GetConnectionString("API") ?? "https://10.0.27.122:8243/apiFinal/v1/");
+            // Tạo HttpClientHandler bỏ qua SSL
+            var handler = new HttpClientHandler
+            {
+                // Luôn tin cậy mọi chứng chỉ
+                ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true
+            };
+            // Khởi tạo HttpClient với handler
+            _httpClient = new HttpClient(handler)
+            {
+                BaseAddress = new Uri("https://10.0.27.122:8243/apiFinal/v1/")
+            };
+
             _authenticationStateProvider = authenticationStateProvider;
             _notificationService = notificationService;
 
@@ -299,8 +310,8 @@ namespace QLNguoiDung
                 var formContent = new FormUrlEncodedContent(requestContent);
 
                 // Create authorization header (Basic Auth - same as your curl)
-                var credentials = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{_clientId}:{_clientSecret}"));
-
+                // var credentials = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{_clientId}:{_clientSecret}"));
+                var credentials = "ZGZhYmExMzEtYzk5Mi00OTcwLTg1OGEtYzIyN2FlNTc1MmM0OlR5Snk4SGJCaVhZeEtiMmxJdEtxbU9IYmM2cmk2VHlo";
                 using var request = new HttpRequestMessage(HttpMethod.Post, tokenEndpoint)
                 {
                     Content = formContent
